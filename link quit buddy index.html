@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIT KIK KBM - Panduan Berhenti Merokok</title>
+    
+    <!-- React & ReactDOM (Enjin Aplikasi) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel (Untuk menukar kod React supaya pelayar faham) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS (Untuk gaya dan reka bentuk) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sage: {
+                            50: '#f4f7f6',
+                            100: '#e3ebe8',
+                            500: '#84a98c',
+                            600: '#52796f',
+                            700: '#354f52',
+                            800: '#2f3e46',
+                            900: '#1b262c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-sage-50 dark:bg-sage-900 transition-colors duration-300">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Definisi Ikon SVG (Inline untuk mengelakkan ralat CDN) ---
+        const IconBase = ({ children, size = 24, className = "" }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width={size} 
+                height={size} 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+            >
+                {children}
+            </svg>
+        );
+
+        const Icons = {
+            Users: (props) => <IconBase {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconBase>,
+            ShieldAlert: (props) => <IconBase {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></IconBase>,
+            Heart: (props) => <IconBase {...props}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></IconBase>,
+            Activity: (props) => <IconBase {...props}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></IconBase>,
+            ThumbsUp: (props) => <IconBase {...props}><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></IconBase>,
+            Wind: (props) => <IconBase {...props}><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></IconBase>,
+            Coffee: (props) => <IconBase {...props}><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></IconBase>,
+            Phone: (props) => <IconBase {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.12 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></IconBase>,
+            AlertTriangle: (props) => <IconBase {...props}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></IconBase>,
+            Calendar: (props) => <IconBase {...props}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></IconBase>,
+            Video: (props) => <IconBase {...props}><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></IconBase>,
+            Star: (props) => <IconBase {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></IconBase>,
+            ArrowLeft: (props) => <IconBase {...props}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></IconBase>,
+            Cigarette: (props) => <IconBase {...props}><path d="M18 10h-2a2 2 0 0 1-2-2V4"/><path d="M7 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2z"/><line x1="7" y1="10" x2="7" y2="14"/><line x1="4" y1="10" x2="4" y2="14"/><path d="M7 10c0-1.1.9-2 2-2"/><path d="M7 14c0 1.1.9 2 2 2"/></IconBase>,
+            Leaf: (props) => <IconBase {...props}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></IconBase>,
+            CheckCircle: (props) => <IconBase {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></IconBase>,
+            XCircle: (props) => <IconBase {...props}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></IconBase>,
+            Moon: (props) => <IconBase {...props}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></IconBase>,
+            Sun: (props) => <IconBase {...props}><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></IconBase>,
+            BookOpen: (props) => <IconBase {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></IconBase>
+        };
+
+        // Menggunakan ikon dari objek lokal 'Icons'
+        const { 
+            Users, ShieldAlert, Heart, Activity, ThumbsUp, Wind, Coffee, 
+            Phone, AlertTriangle, Calendar, Video, Star, ArrowLeft, 
+            Cigarette, Leaf, CheckCircle, XCircle, Moon, Sun, 
+            BookOpen
+        } = Icons;
+
+        // --- Komponen-Komponen UI ---
+
+        // 1. Kad Kandungan (Card)
+        const Card = ({ title, children, className = "" }) => (
+            <div className={`bg-white dark:bg-sage-800 p-5 rounded-2xl shadow-sm border border-sage-100 dark:border-sage-700 mb-4 hover:shadow-md transition-all duration-300 ${className}`}>
+                <h3 className="text-lg font-bold text-sage-700 dark:text-sage-100 mb-3 border-b border-sage-100 dark:border-sage-600 pb-2 flex items-center gap-2">
+                    <Leaf size={18} className="text-sage-500" />
+                    {title}
+                </h3>
+                <div className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+                    {children}
+                </div>
+            </div>
+        );
+
+        // 2. Skrin SOS (Deterrent)
+        const SOSScreen = ({ onClose }) => (
+            <div className="fixed inset-0 z-50 bg-red-600 flex flex-col items-center justify-center p-6 text-center animate-in fade-in zoom-in duration-300 text-white">
+                <ShieldAlert size={80} className="mb-6 animate-pulse drop-shadow-lg" />
+                <h2 className="text-5xl font-extrabold mb-4 tracking-tighter drop-shadow-md">BERHENTI!</h2>
+                <p className="text-xl mb-8 font-light">Sebelum anda nyalakan rokok itu, ingat:</p>
+                <div className="bg-white/10 p-6 rounded-xl mb-8 backdrop-blur-md text-left w-full max-w-md border border-white/20 shadow-xl">
+                    <ul className="space-y-4 font-medium">
+                        <li className="flex items-start gap-3"><span className="text-2xl">🫁</span> <span>Paru-paru anda sedang menjerit kesakitan.</span></li>
+                        <li className="flex items-start gap-3"><span className="text-2xl">👨‍👩‍👧</span> <span>Anak & isteri anda sedang menanti anda pulang dengan sihat.</span></li>
+                        <li className="flex items-start gap-3"><span className="text-2xl">🗑️</span> <span>Mulut anda akan berbau seperti tempat pembuangan sampah.</span></li>
+                    </ul>
+                </div>
+                <div className="flex flex-col gap-4 w-full max-w-md">
+                    <button onClick={onClose} className="w-full bg-white text-red-600 py-4 rounded-full font-bold shadow-lg hover:scale-105 transition transform">
+                        SAYA BATALKAN NIAT (ALHAMDULILLAH)
+                    </button>
+                    <button className="w-full bg-red-800 text-white py-3 rounded-full font-bold opacity-80 text-sm hover:opacity-100 transition">
+                        Lihat Latihan Pernafasan
+                    </button>
+                </div>
+            </div>
+        );
+
+        // 3. Header
+        const Header = ({ goHome, isDarkMode, toggleTheme }) => (
+            <div className="bg-sage-600 dark:bg-sage-800 text-white p-6 rounded-b-3xl shadow-lg mb-6 relative overflow-hidden transition-all duration-500">
+                <div className="absolute top-0 right-0 opacity-10 transform translate-x-4 -translate-y-4">
+                    <Leaf size={140} />
+                </div>
+                <div className="flex justify-between items-start relative z-10">
+                    <div onClick={goHome} className="cursor-pointer group">
+                        <h1 className="text-3xl font-bold tracking-wider mb-1 group-hover:text-sage-200 transition-colors">KIT KIK KBM</h1>
+                        <p className="text-sage-100 text-xs uppercase tracking-widest opacity-90">Klinik Berhenti Merokok</p>
+                    </div>
+                    <button 
+                        onClick={toggleTheme} 
+                        className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors backdrop-blur-sm"
+                        aria-label="Tukar Tema"
+                    >
+                        {isDarkMode ? <Sun size={20} className="text-yellow-300" /> : <Moon size={20} className="text-white" />}
+                    </button>
+                </div>
+            </div>
+        );
+
+        // 4. Halaman Kandungan
+        const ContentPage = ({ id }) => {
+            const [trackerCount, setTrackerCount] = useState(0);
+
+            // Fungsi render kandungan mengikut ID butang
+            switch(id) {
+                case 'daftar':
+                    return (
+                        <div className="text-center py-10 fade-in">
+                            <div className="bg-blue-100 dark:bg-blue-900/30 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <Users size={48} className="text-blue-600 dark:text-blue-400" />
+                            </div>
+                            <h2 className="text-2xl font-bold mb-4 text-gray-800 dark:text-white">Pendaftaran Program</h2>
+                            <p className="mb-8 text-gray-600 dark:text-gray-300 px-4">Mulakan langkah pertama anda hari ini. Daftar untuk mendapatkan bantuan profesional daripada pakar kami.</p>
+                            <a 
+                                href="https://drive.google.com/drive/folders/1wUtBnkiCppPkfY8TP8Jkc75G_KEw8TJg?usp=drive_link" 
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full font-bold shadow-lg transition transform hover:scale-105 inline-flex items-center gap-2"
+                            >
+                                <BookOpen size={20} /> Isi Borang Sekarang
+                            </a>
+                            <p className="mt-6 text-xs text-gray-400">Pautan akan dibuka di Google Drive</p>
+                        </div>
+                    );
+                
+                case 'bahaya':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded text-red-800 dark:bg-red-900/20 dark:text-red-300 italic shadow-sm mb-6">
+                                "Setiap sedutan adalah satu langkah mendekati keranda."
+                            </div>
+                            <Card title="Bahaya Rokok (Tembakau)">
+                                <ul className="space-y-3">
+                                    <li className="flex items-start gap-3"><XCircle className="text-red-500 flex-shrink-0 mt-1" size={18} /> <span><strong>Kanser Paru-paru:</strong> 90% kes kanser paru-paru berpunca dari merokok.</span></li>
+                                    <li className="flex items-start gap-3"><XCircle className="text-red-500 flex-shrink-0 mt-1" size={18} /> <span><strong>Sakit Jantung:</strong> Nikotin menyempitkan saluran darah, meningkatkan risiko strok.</span></li>
+                                    <li className="flex items-start gap-3"><XCircle className="text-red-500 flex-shrink-0 mt-1" size={18} /> <span><strong>COPD:</strong> Kerosakan kekal pada pundi udara dalam paru-paru (susah bernafas seumur hidup).</span></li>
+                                    <li className="flex items-start gap-3"><XCircle className="text-red-500 flex-shrink-0 mt-1" size={18} /> <span><strong>Mati Pucuk:</strong> Merokok merosakkan aliran darah ke organ seksual.</span></li>
+                                </ul>
+                            </Card>
+                            <Card title="Bahaya Vape (E-Rokok)">
+                                <ul className="space-y-3">
+                                    <li className="flex items-start gap-3"><AlertTriangle className="text-orange-500 flex-shrink-0 mt-1" size={18} /> <span><strong>EVALI:</strong> Kecederaan paru-paru misteri yang boleh membawa maut akibat bahan kimia vape.</span></li>
+                                    <li className="flex items-start gap-3"><AlertTriangle className="text-orange-500 flex-shrink-0 mt-1" size={18} /> <span><strong>Popcorn Lung:</strong> Kerosakan saluran udara kecil akibat perisa kimia.</span></li>
+                                    <li className="flex items-start gap-3"><AlertTriangle className="text-orange-500 flex-shrink-0 mt-1" size={18} /> <span><strong>Keracunan Nikotin:</strong> Kandungan nikotin yang tidak terkawal boleh menyebabkan sawan.</span></li>
+                                </ul>
+                            </Card>
+                        </div>
+                    );
+
+                case 'persepsi':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Apa Masyarakat Fikir?">
+                                <div className="grid grid-cols-1 gap-4">
+                                    <div className="flex items-start gap-4 bg-gray-50 dark:bg-sage-700/30 p-4 rounded-xl">
+                                        <div className="bg-gray-200 dark:bg-sage-600 p-2 rounded-full text-2xl">🤢</div>
+                                        <p>"Bau badan dan mulut perokok sangat meloyakan, terutamanya dalam air-cond atau kenderaan."</p>
+                                    </div>
+                                    <div className="flex items-start gap-4 bg-gray-50 dark:bg-sage-700/30 p-4 rounded-xl">
+                                        <div className="bg-gray-200 dark:bg-sage-600 p-2 rounded-full text-2xl">💸</div>
+                                        <p>"Nampak seperti orang yang tidak pandai mengurus kewangan, membakar duit setiap hari."</p>
+                                    </div>
+                                    <div className="flex items-start gap-4 bg-gray-50 dark:bg-sage-700/30 p-4 rounded-xl">
+                                        <div className="bg-gray-200 dark:bg-sage-600 p-2 rounded-full text-2xl">👶</div>
+                                        <p>"Saya takkan benarkan perokok pegang bayi saya. Racun tangan ketiga (Third-hand smoke) itu bahaya untuk otak bayi."</p>
+                                    </div>
+                                </div>
+                            </Card>
+                        </div>
+                    );
+
+                case 'manfaat':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Manfaat Sosial">
+                                <p className="flex items-center gap-3 mb-2"><CheckCircle className="text-green-500" size={20}/> Gigi lebih putih dan nafas lebih segar.</p>
+                                <p className="flex items-center gap-3 mb-2"><CheckCircle className="text-green-500" size={20}/> Pakaian tidak lagi berbau hapak.</p>
+                                <p className="flex items-center gap-3 mb-2"><CheckCircle className="text-green-500" size={20}/> Lebih disukai oleh pasangan dan anak-anak.</p>
+                            </Card>
+                            <Card title="Manfaat Mental">
+                                <p className="flex items-center gap-3 mb-2"><Brain className="text-purple-500" size={20}/> Kurang rasa cemas dan stres (Nikotin sebenarnya *menambah* stres).</p>
+                                <p className="flex items-center gap-3 mb-2"><Brain className="text-purple-500" size={20}/> Rasa bangga dan keyakinan diri meningkat.</p>
+                                <p className="flex items-center gap-3 mb-2"><Brain className="text-purple-500" size={20}/> Konsentrasi yang lebih baik tanpa gangguan 'gian'.</p>
+                            </Card>
+                            <Card title="Manfaat Kewangan">
+                                <div className="bg-green-100 dark:bg-green-900/30 p-6 rounded-xl text-center shadow-inner">
+                                    <p className="font-bold text-green-800 dark:text-green-300 text-xl">Jimat RM500 - RM700 sebulan!</p>
+                                    <p className="text-sm mt-2 text-green-700 dark:text-green-400">Cukup untuk bayar ansuran kereta atau pergi bercuti setahun sekali.</p>
+                                </div>
+                            </Card>
+                        </div>
+                    );
+
+                case 'gejala':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 italic text-center">Simptom ini hanya sementara. Badan sedang 'membuang racun'.</p>
+                            <div className="overflow-x-auto rounded-xl shadow-sm border border-gray-100 dark:border-sage-700">
+                                <table className="w-full text-sm text-left text-gray-600 dark:text-gray-300">
+                                    <thead className="bg-sage-100 dark:bg-sage-700 text-sage-800 dark:text-sage-200 uppercase text-xs">
+                                        <tr>
+                                            <th className="px-4 py-3">Gejala</th>
+                                            <th className="px-4 py-3">Cara Atasi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white dark:bg-sage-800 divide-y divide-gray-100 dark:divide-sage-700">
+                                        <tr>
+                                            <td className="px-4 py-3 font-medium text-sage-700 dark:text-sage-300">Gian / Mengidam</td>
+                                            <td className="px-4 py-3">Tarik nafas dalam, minum air, kunyah gula-gula getah.</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="px-4 py-3 font-medium text-sage-700 dark:text-sage-300">Cepat Marah</td>
+                                            <td className="px-4 py-3">Lakukan senaman ringan, berjalan kaki, dengar muzik.</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="px-4 py-3 font-medium text-sage-700 dark:text-sage-300">Sukar Tidur</td>
+                                            <td className="px-4 py-3">Elak kafein petang, mandi air suam sebelum tidur.</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="px-4 py-3 font-medium text-sage-700 dark:text-sage-300">Batuk</td>
+                                            <td className="px-4 py-3">Minum air suam. Ini tanda bulu silia paru-paru tumbuh semula.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    );
+
+                case 'tips':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Formula 5M (Tips Pantas)">
+                                <ul className="space-y-6">
+                                    <li className="flex flex-col border-l-4 border-sage-500 pl-4">
+                                        <span className="font-bold text-lg text-sage-700 dark:text-sage-300">1. Melengah-lengahkan</span> 
+                                        <span className="text-gray-500 dark:text-gray-400 text-sm">Tunggu 5 minit apabila rasa nak merokok. Rasa itu akan hilang.</span>
+                                    </li>
+                                    <li className="flex flex-col border-l-4 border-sage-500 pl-4">
+                                        <span className="font-bold text-lg text-sage-700 dark:text-sage-300">2. Menarik Nafas</span> 
+                                        <span className="text-gray-500 dark:text-gray-400 text-sm">Tarik nafas panjang 3 kali untuk bertenang.</span>
+                                    </li>
+                                    <li className="flex flex-col border-l-4 border-sage-500 pl-4">
+                                        <span className="font-bold text-lg text-sage-700 dark:text-sage-300">3. Minum Air</span> 
+                                        <span className="text-gray-500 dark:text-gray-400 text-sm">Minum air masak sikit-sikit tapi kerap.</span>
+                                    </li>
+                                    <li className="flex flex-col border-l-4 border-sage-500 pl-4">
+                                        <span className="font-bold text-lg text-sage-700 dark:text-sage-300">4. Menyibukkan Diri</span> 
+                                        <span className="text-gray-500 dark:text-gray-400 text-sm">Buat sesuatu yang gunakan tangan (tulis, main game, kemas rumah).</span>
+                                    </li>
+                                    <li className="flex flex-col border-l-4 border-sage-500 pl-4">
+                                        <span className="font-bold text-lg text-sage-700 dark:text-sage-300">5. Menjauhkan Diri</span> 
+                                        <span className="text-gray-500 dark:text-gray-400 text-sm">Elak lepak di tempat orang merokok buat sementara waktu.</span>
+                                    </li>
+                                </ul>
+                            </Card>
+                        </div>
+                    );
+
+                case 'fisioterapi':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Senaman Pernafasan (Deep Breathing)">
+                                <p className="mb-3 text-gray-500 dark:text-gray-400">Lakukan ini setiap kali stres:</p>
+                                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-5 rounded-lg">
+                                    <ol className="list-decimal pl-5 space-y-3">
+                                        <li>Duduk tegak, bahu relaks.</li>
+                                        <li>Tarik nafas melalui hidung selama <strong>4 saat</strong> (perut mengembung).</li>
+                                        <li>Tahan nafas selama <strong>2 saat</strong>.</li>
+                                        <li>Hembus perlahan melalui mulut (seperti meniup lilin) selama <strong>6 saat</strong>.</li>
+                                    </ol>
+                                </div>
+                            </Card>
+                            <Card title="Regangan Ringan">
+                                <p>Regangan leher dan bahu dapat mengurangkan ketegangan otot akibat 'withdrawal'.</p>
+                                <div className="mt-6 flex justify-center text-6xl gap-10">
+                                    <span className="animate-bounce" style={{animationDuration: '2s'}}>🧘‍♂️</span> 
+                                    <span className="animate-bounce" style={{animationDuration: '2.5s'}}>🙆‍♂️</span>
+                                </div>
+                            </Card>
+                        </div>
+                    );
+
+                case 'pemakanan':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Makanan Lawan Gian">
+                                <ul className="list-disc pl-5 space-y-2">
+                                    <li><strong>Buah Vitamin C:</strong> Oren, Jambu Batu, Kiwi. Nikotin memusnahkan Vitamin C, ganti semula untuk rasa segar.</li>
+                                    <li><strong>Susu & Yogurt:</strong> Kajian menunjukkan susu membuatkan rasa rokok menjadi "pahit" dan tidak sedap.</li>
+                                    <li><strong>Sayuran Rangup:</strong> Lobak merah atau saderi. Mengunyah membantu mengurangkan gian oral.</li>
+                                </ul>
+                            </Card>
+                            <Card title="Elakkan Ini!">
+                                <p className="flex items-center gap-2 text-red-600 font-medium mb-1"><XCircle size={18}/> Makanan pedas dan berempah</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 ml-8">(Mencetus keinginan merokok)</p>
+                                
+                                <p className="flex items-center gap-2 text-red-600 font-medium mb-1"><XCircle size={18}/> Kopi berlebihan</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 ml-8">(Kafein lebih kuat kesannya bila berhenti merokok, boleh buat gelisah)</p>
+                            </Card>
+                        </div>
+                    );
+
+                case 'kaunselor':
+                    return (
+                        <div className="space-y-4 text-center fade-in">
+                            <Card title="Bantuan Profesional">
+                                <p className="mb-4">Anda tidak keseorangan. Pakar kami sedia membantu anda merancang strategi berhenti.</p>
+                                <button className="w-full bg-pink-500 hover:bg-pink-600 text-white py-4 rounded-xl font-bold mb-3 flex items-center justify-center gap-3 shadow-lg transition transform hover:scale-105">
+                                    <Phone size={24} /> Hubungi Talian QuitSmoking
+                                </button>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-sage-700 py-2 rounded">Waktu Operasi: 8.00 Pagi - 5.00 Petang</p>
+                            </Card>
+                        </div>
+                    );
+
+                case 'relapse':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Terlanjur Merokok? (Relapse)">
+                                <div className="bg-yellow-100 dark:bg-yellow-900/30 p-4 rounded text-yellow-800 dark:text-yellow-200 text-sm mb-4 border border-yellow-200 dark:border-yellow-800">
+                                    <strong>Jangan panik.</strong> "Tergelincir tidak bermakna anda gagal sepenuhnya. Bangun dan teruskan perjalanan."
+                                </div>
+                                <h4 className="font-bold mb-2 text-sage-800 dark:text-sage-200">Langkah Seterusnya:</h4>
+                                <ul className="list-disc pl-5 space-y-2 text-gray-700 dark:text-gray-300">
+                                    <li>Jangan hukum diri sendiri secara berlebihan.</li>
+                                    <li>Kenal pasti <strong>PUNCA</strong> kenapa anda terambil rokok itu (Stres? Kawan? Bosan?).</li>
+                                    <li>Buang baki rokok tersebut serta-merta.</li>
+                                    <li>Ingat semula <strong>SEBAB UTAMA</strong> anda mahu berhenti.</li>
+                                </ul>
+                            </Card>
+                        </div>
+                    );
+
+                case 'kalendar':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Jejak Rokok Harian">
+                                <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">Catat setiap kali anda terpaksa merokok. Matlamat kita adalah SIFAR.</p>
+                                
+                                <div className="flex items-center justify-center gap-8 my-10">
+                                    <button 
+                                        onClick={() => setTrackerCount(Math.max(0, trackerCount - 1))}
+                                        className="w-14 h-14 flex items-center justify-center bg-gray-200 dark:bg-sage-700 rounded-full hover:bg-gray-300 dark:hover:bg-sage-600 transition text-2xl font-bold text-gray-600 dark:text-white"
+                                    >-</button>
+                                    <div className="text-center">
+                                        <span className="block text-7xl font-bold text-sage-800 dark:text-white tracking-tighter">{trackerCount}</span>
+                                        <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold tracking-widest mt-2 block">Batang Hari Ini</span>
+                                    </div>
+                                    <button 
+                                        onClick={() => setTrackerCount(trackerCount + 1)}
+                                        className="w-14 h-14 flex items-center justify-center bg-red-500 text-white rounded-full hover:bg-red-600 shadow-xl transition text-2xl font-bold"
+                                    >+</button>
+                                </div>
+
+                                <div className="bg-sage-50 dark:bg-sage-700/50 p-6 rounded-xl border border-sage-200 dark:border-sage-600">
+                                    <h4 className="font-bold text-sm mb-4 text-sage-700 dark:text-sage-200">Analisa Kos (Anggaran RM1.00/batang)</h4>
+                                    <div className="flex justify-between items-center text-sm bg-white dark:bg-sage-800 p-4 rounded-lg mb-3 shadow-sm">
+                                        <span>Wang Terbakar Hari Ini:</span>
+                                        <span className="font-bold text-red-600 text-xl">RM {(trackerCount * 1.00).toFixed(2)}</span>
+                                    </div>
+                                    {trackerCount > 0 && (
+                                        <p className="text-xs text-red-600 dark:text-red-400 mt-3 text-center font-bold animate-pulse bg-red-100 dark:bg-red-900/30 py-2 rounded">
+                                            STOP SEKARANG! Anda sedang membakar duit!
+                                        </p>
+                                    )}
+                                    {trackerCount === 0 && (
+                                        <p className="text-xs text-green-600 dark:text-green-400 mt-3 text-center font-bold bg-green-100 dark:bg-green-900/30 py-2 rounded">
+                                            TAHNIAH! Paru-paru anda sedang berehat.
+                                        </p>
+                                    )}
+                                </div>
+                            </Card>
+                        </div>
+                    );
+
+                case 'video':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Video 1: Perokok Pasif (Secondary Smoker)">
+                                <div className="bg-gray-800 h-48 rounded-lg flex flex-col items-center justify-center text-white mb-3 relative group cursor-pointer hover:bg-gray-700 transition border border-gray-700">
+                                    <Video size={48} className="mb-2 opacity-80" />
+                                    <span className="text-xs font-bold uppercase tracking-widest opacity-70">Mainkan Video</span>
+                                </div>
+                                <p className="text-sm">Lihat bagaimana asap rokok anda meresap ke dalam paru-paru anak kecil di sebelah anda. Adakah ini adil untuk mereka?</p>
+                            </Card>
+                            <Card title="Video 2: Kisah Kejayaan">
+                                <div className="bg-gray-800 h-48 rounded-lg flex flex-col items-center justify-center text-white mb-3 relative group cursor-pointer hover:bg-gray-700 transition border border-gray-700">
+                                    <Video size={48} className="mb-2 opacity-80" />
+                                    <span className="text-xs font-bold uppercase tracking-widest opacity-70">Mainkan Video</span>
+                                </div>
+                                <p className="text-sm">Temubual eksklusif dengan Pak Cik Rahim (60 tahun) yang berhenti selepas 40 tahun merokok. Kini bebas mendaki bukit!</p>
+                            </Card>
+                        </div>
+                    );
+
+                case 'idola':
+                    return (
+                        <div className="space-y-4 fade-in">
+                            <Card title="Sudut Inspirasi">
+                                <div className="flex items-center gap-4 mb-4">
+                                    <div className="w-16 h-16 bg-gray-300 dark:bg-sage-600 rounded-full flex-shrink-0 border-2 border-sage-500 overflow-hidden flex items-center justify-center">
+                                        <Users className="text-gray-500 dark:text-gray-300"/>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-lg">Cristiano Ronaldo</h4>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Atlet Bertaraf Dunia</p>
+                                    </div>
+                                </div>
+                                <div className="bg-sage-50 dark:bg-sage-700/50 p-4 rounded italic text-sm text-gray-600 dark:text-gray-300 border-l-4 border-sage-500">
+                                    "Saya tidak merokok atau minum alkohol kerana ia menjejaskan prestasi saya. Tubuh badan adalah aset paling berharga."
+                                </div>
+                            </Card>
+                            <Card title="Tokoh Tempatan">
+                                <div className="flex items-center gap-4 mb-4">
+                                    <div className="w-16 h-16 bg-gray-300 dark:bg-sage-600 rounded-full flex-shrink-0 border-2 border-sage-500 overflow-hidden flex items-center justify-center">
+                                        <Users className="text-gray-500 dark:text-gray-300"/>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-lg">Encik Azman</h4>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Bebas Rokok 5 Tahun</p>
+                                    </div>
+                                </div>
+                                <div className="bg-sage-50 dark:bg-sage-700/50 p-4 rounded italic text-sm text-gray-600 dark:text-gray-300 border-l-4 border-sage-500">
+                                    "Dulu saya fikir merokok buat saya nampak jantan. Sekarang saya sedar, lelaki sebenar adalah yang mampu melindungi keluarganya dari asap racun."
+                                </div>
+                            </Card>
+                        </div>
+                    );
+
+                default:
+                    return null;
+            }
+        };
+
+        // 5. Menu Utama
+        const MainMenu = ({ onSelect }) => {
+            const MENU_ITEMS = [
+                { id: 'daftar', title: 'Borang Daftar', icon: <Users size={24} />, color: 'bg-blue-500' },
+                { id: 'bahaya', title: 'Bahaya Rokok & Vape', icon: <ShieldAlert size={24} />, color: 'bg-red-500' },
+                { id: 'persepsi', title: 'Persepsi Masyarakat', icon: <Users size={24} />, color: 'bg-purple-500' },
+                { id: 'manfaat', title: 'Manfaat Berhenti', icon: <Heart size={24} />, color: 'bg-green-500' },
+                { id: 'gejala', title: 'Gejala Withdrawal', icon: <Activity size={24} />, color: 'bg-orange-500' },
+                { id: 'tips', title: 'Tips Berhenti', icon: <ThumbsUp size={24} />, color: 'bg-teal-500' },
+                { id: 'fisioterapi', title: 'Fisioterapi', icon: <Wind size={24} />, color: 'bg-indigo-500' },
+                { id: 'pemakanan', title: 'Pemakanan', icon: <Coffee size={24} />, color: 'bg-yellow-500' },
+                { id: 'kaunselor', title: 'Kaunselor', icon: <Phone size={24} />, color: 'bg-pink-500' },
+                { id: 'relapse', title: 'Atasi Relapse', icon: <AlertTriangle size={24} />, color: 'bg-rose-500' },
+                { id: 'kalendar', title: 'Tracker Rokok', icon: <Calendar size={24} />, color: 'bg-gray-700' },
+                { id: 'video', title: 'Video & Media', icon: <Video size={24} />, color: 'bg-sky-600' },
+                { id: 'idola', title: 'Sudut Idola', icon: <Star size={24} />, color: 'bg-amber-500' },
+            ];
+
+            return (
+                <div className="p-4 grid grid-cols-2 gap-4 pb-24 fade-in max-w-xl mx-auto">
+                    {MENU_ITEMS.map((item) => (
+                        <div 
+                            key={item.id}
+                            onClick={() => onSelect(item.id)}
+                            className="bg-white dark:bg-sage-800 p-4 rounded-xl shadow-sm border border-sage-100 dark:border-sage-700 hover:shadow-md transition-all active:scale-95 cursor-pointer flex flex-col items-center text-center gap-3 group"
+                        >
+                            <div className={`${item.color} w-14 h-14 rounded-full flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform`}>
+                                {item.icon}
+                            </div>
+                            <span className="text-xs font-bold text-gray-700 dark:text-gray-200 uppercase tracking-tight">{item.title}</span>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+        // --- APPLIKASI UTAMA (APP) ---
+
+        function App() {
+            const [currentView, setCurrentView] = useState('home');
+            const [showSOS, setShowSOS] = useState(false);
+            const [isDarkMode, setIsDarkMode] = useState(false);
+
+            // Logik Tukar Tema
+            useEffect(() => {
+                if (isDarkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [isDarkMode]);
+
+            // Logik Back Button (Browser)
+            useEffect(() => {
+                const handlePopState = () => {
+                   if (currentView !== 'home') setCurrentView('home');
+                };
+                window.onpopstate = handlePopState;
+            }, [currentView]);
+
+            return (
+                <div className="min-h-screen max-w-md mx-auto shadow-2xl overflow-hidden relative border-x border-gray-200 dark:border-sage-800 bg-sage-50 dark:bg-sage-900 transition-colors duration-300">
+                    
+                    {/* Lapisan SOS (Overlay) */}
+                    {showSOS && <SOSScreen onClose={() => setShowSOS(false)} />}
+
+                    {/* Butang Terapung SOS */}
+                    <button 
+                        onClick={() => setShowSOS(true)}
+                        className="fixed bottom-6 right-6 bg-red-600 text-white p-4 rounded-full shadow-2xl z-40 animate-bounce hover:bg-red-700 transition-colors border-4 border-white dark:border-sage-800 active:scale-95"
+                    >
+                        <div className="flex flex-col items-center">
+                            <span className="font-bold text-xs">SOS</span>
+                            <Cigarette size={24} className="mt-1" />
+                        </div>
+                    </button>
+
+                    {/* Navigasi & Kandungan */}
+                    {currentView === 'home' ? (
+                        <>
+                            <Header 
+                                goHome={() => setCurrentView('home')} 
+                                isDarkMode={isDarkMode} 
+                                toggleTheme={() => setIsDarkMode(!isDarkMode)} 
+                            />
+                            <div className="px-6 mb-2 flex justify-between items-end">
+                                <div>
+                                    <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200">Menu Utama</h2>
+                                    <p className="text-xs text-gray-400 dark:text-gray-500">Pilih topik untuk panduan</p>
+                                </div>
+                                <div className="text-xs bg-sage-200 dark:bg-sage-700 text-sage-800 dark:text-sage-200 px-2 py-1 rounded font-bold">
+                                    V1.0
+                                </div>
+                            </div>
+                            <MainMenu onSelect={setCurrentView} />
+                        </>
+                    ) : (
+                        <>
+                            <div className="sticky top-0 z-30 bg-white/90 dark:bg-sage-900/90 backdrop-blur-md shadow-sm p-4 flex items-center gap-3 border-b border-sage-100 dark:border-sage-800 transition-colors">
+                                <button onClick={() => setCurrentView('home')} className="p-2 hover:bg-sage-100 dark:hover:bg-sage-700 rounded-full transition-colors text-sage-700 dark:text-sage-300">
+                                    <ArrowLeft size={24} />
+                                </button>
+                                <h2 className="font-bold text-sage-800 dark:text-sage-200 uppercase tracking-wide text-sm flex-1 truncate">
+                                    Panduan
+                                </h2>
+                                <button onClick={() => setIsDarkMode(!isDarkMode)} className="text-sage-500 hover:text-sage-700 dark:text-sage-400 dark:hover:text-sage-200">
+                                    {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+                                </button>
+                            </div>
+                            <div className="p-4 max-w-xl mx-auto pb-24">
+                                <ContentPage id={currentView} />
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
